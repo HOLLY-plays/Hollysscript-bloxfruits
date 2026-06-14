@@ -1,0 +1,231 @@
+-- [[ Holly Scripts Main UI Module ]]
+
+if _G.HollyScriptsLoaded then 
+    game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Holly Scripts", Text = "Already running!", Duration = 3})
+    return 
+end
+_G.HollyScriptsLoaded = true
+
+-- Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Custom Notification
+game:GetService("StarterGui"):SetCore("SendNotification", {
+    Title = "★ Holly Scripts ★",
+    Text = "Successfully loaded interface!",
+    Duration = 4
+})
+
+-- UI Core Elements
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local TopBar = Instance.new("Frame")
+local TitleLabel = Instance.new("TextLabel")
+local CloseButton = Instance.new("TextButton")
+local ContentFrame = Instance.new("ScrollingFrame")
+local UIListLayout = Instance.new("UIListLayout")
+
+-- Parent GUI safely for exploit environments
+ScreenGui.Parent = game:GetService("CoreGui") or LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+-- Main Window Configuration
+MainFrame.Name = "HollyMainFrame"
+MainFrame.Size = UDim2.new(0, 360, 0, 260)
+MainFrame.Position = UDim2.new(0.5, -180, 0.5, -130)
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 24) -- Ultra dark charcoal
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 9)
+MainCorner.Parent = MainFrame
+
+-- Top Title Bar
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 40)
+TopBar.BackgroundColor3 = Color3.fromRGB(28, 24, 38) -- Deep purple hue
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 9)
+TopCorner.Parent = TopBar
+
+TitleLabel.Size = UDim2.new(1, -50, 1, 0)
+TitleLabel.Position = UDim2.new(0, 15, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "HOLLY SCRIPTS"
+TitleLabel.TextColor3 = Color3.fromRGB(168, 85, 247) -- Vivid Neon Purple
+TitleLabel.TextSize = 18
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TopBar
+
+-- Close Button
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -35, 0, 5)
+CloseButton.BackgroundTransparency = 1
+CloseButton.Text = "✕"
+CloseButton.TextColor3 = Color3.fromRGB(239, 68, 68)
+CloseButton.TextSize = 16
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Parent = TopBar
+
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+    _G.HollyScriptsLoaded = false
+end)
+
+-- Scrolling Content Panel
+ContentFrame.Size = UDim2.new(1, -20, 1, -55)
+ContentFrame.Position = UDim2.new(0, 10, 0, 50)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.BorderSizePixel = 0
+ContentFrame.ScrollBarThickness = 4
+ContentFrame.ScrollBarImageColor3 = Color3.fromRGB(168, 85, 247)
+ContentFrame.CanvasSize = UDim2.new(0, 0, 0, 300)
+ContentFrame.Parent = MainFrame
+
+UIListLayout.Parent = ContentFrame
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 8)
+
+-- [[ CREATING UTILITY FUNCTIONS FOR CONTROLS ]]
+
+-- 1. Function to create a functional Toggle Switch
+local function CreateToggle(name, default, callback)
+    local Toggled = default
+    
+    local ToggleBg = Instance.new("TextButton")
+    local ToggleTitle = Instance.new("TextLabel")
+    local StatusIndicator = Instance.new("Frame")
+    
+    ToggleBg.Size = UDim2.new(1, -5, 0, 40)
+    ToggleBg.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
+    ToggleBg.Text = ""
+    ToggleBg.BorderSizePixel = 0
+    ToggleBg.Parent = ContentFrame
+    
+    local ToggleCorner = Instance.new("UICorner")
+    ToggleCorner.CornerRadius = UDim.new(0, 6)
+    ToggleCorner.Parent = ToggleBg
+    
+    ToggleTitle.Size = UDim2.new(1, -60, 1, 0)
+    ToggleTitle.Position = UDim2.new(0, 12, 0, 0)
+    ToggleTitle.BackgroundTransparency = 1
+    ToggleTitle.Text = name
+    ToggleTitle.TextColor3 = Color3.fromRGB(230, 230, 235)
+    ToggleTitle.TextSize = 14
+    ToggleTitle.Font = Enum.Font.GothamSemibold
+    ToggleTitle.TextXAlignment = Enum.TextXAlignment.Left
+    ToggleTitle.Parent = ToggleBg
+    
+    StatusIndicator.Size = UDim2.new(0, 24, 0, 14)
+    StatusIndicator.Position = UDim2.new(1, -36, 0.5, -7)
+    StatusIndicator.BackgroundColor3 = Toggled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(75, 75, 85)
+    StatusIndicator.BorderSizePixel = 0
+    StatusIndicator.Parent = ToggleBg
+    
+    local IndicatorCorner = Instance.new("UICorner")
+    IndicatorCorner.CornerRadius = UDim.new(1, 0)
+    IndicatorCorner.Parent = StatusIndicator
+    
+    ToggleBg.MouseButton1Click:Connect(function()
+        Toggled = not Toggled
+        StatusIndicator.BackgroundColor3 = Toggled and Color3.fromRGB(168, 85, 247) or Color3.fromRGB(75, 75, 85)
+        pcall(callback, Toggled)
+    end)
+end
+
+-- 2. Function to create an Action Button
+local function CreateButton(name, callback)
+    local Button = Instance.new("TextButton")
+    
+    Button.Size = UDim2.new(1, -5, 0, 40)
+    Button.BackgroundColor3 = Color3.fromRGB(40, 32, 54) -- Purple tint
+    Button.Font = Enum.Font.GothamBold
+    Button.Text = name
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Button.TextSize = 14
+    Button.BorderSizePixel = 0
+    Button.Parent = ContentFrame
+    
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 6)
+    ButtonCorner.Parent = Button
+    
+    Button.MouseButton1Click:Connect(function()
+        pcall(callback)
+    end)
+end
+
+-- [[ ADDING ACTUAL FEATURES TO HOLLY SCRIPTS ]]
+
+-- Feature 1: Infinite Jump Toggle
+local InfiniteJumpEnabled = false
+UserInputService.JumpRequest:Connect(function()
+    if InfiniteJumpEnabled and LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+CreateToggle("Infinite Jump", false, function(state)
+    InfiniteJumpEnabled = state
+end)
+
+-- Feature 2: Speed Boost Action
+CreateButton("Set WalkSpeed (Default Fast)", function()
+    if LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = 60 -- Change this number to go faster or slower
+        end
+    end
+end)
+
+-- Feature 3: Reset Speed Action
+CreateButton("Reset Character Speed", function()
+    if LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = 16
+        end
+    end
+end)
+
+-- [[ MOBILE COMPATIBLE DRAGGING SCRIPTLOGIC ]]
+local dragging, dragInput, dragStart, startPos
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
